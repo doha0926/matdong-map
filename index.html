@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="맛동여지도" />
-  <link id="pwaManifestLink" rel="manifest" href="./manifest.json" />
-  <link id="appleTouchIconLink" rel="apple-touch-icon" href="./icon-512.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23E05A2B'/%3E%3Cstop offset='100%25' stop-color='%23F59E0B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 13c-8.3 0-15 6.7-15 15 0 10.7 13.4 21.8 14 22.3.6.5 1.4.5 2 0 .6-.5 14-11.6 14-22.3 0-8.3-6.7-15-15-15zm0 21.5a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13z' fill='%23FFFDF9'/%3E%3C/svg%3E" />
   <title>맛동여지도 - 대한민국 시·군·구 맛집 지도</title>
 
@@ -58,6 +58,10 @@
       },
     };
   </script>
+
+  <!-- Firebase Compat SDK (실시간 클라우드 동기화용) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
   <!-- D3.js v7 & TopoJSON Client & Lucide Icons -->
   <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
@@ -181,7 +185,7 @@
     <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 sm:py-3">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 sm:gap-3">
 
-        <!-- 좌측 브랜드 로고 & 동기화 배지 -->
+        <!-- 좌측 브랜드 로고 -->
         <div class="flex items-center justify-between gap-2.5">
           <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-visitor-500 to-amber-500 text-white flex items-center justify-center shadow-md shadow-visitor-500/20 shrink-0">
@@ -190,8 +194,8 @@
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                 <h1 class="font-display-title text-base sm:text-xl font-extrabold text-ink-900 tracking-tight truncate">맛동여지도</h1>
-                <span id="syncBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>자동 저장됨
+                <span id="syncBadge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>실시간 공유 중
                 </span>
               </div>
               <p class="hidden sm:block text-xs text-slate-500 truncate">대한민국 시·군·구 현지인 &amp; 외지인 맛집 아틀라스</p>
@@ -203,12 +207,8 @@
             <button id="mobileFontCycleBtn" type="button" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-ivory-200 active:bg-ivory-300 text-ink-900 text-xs font-extrabold transition" title="폰트 스타일 전환">
               가
             </button>
-            <button id="mobileSampleBtn" type="button" class="inline-flex items-center gap-1 px-2.5 h-9 rounded-xl bg-ivory-200 active:bg-ivory-300 text-ink-800 text-xs font-bold transition" title="샘플 맛집 14곳 채우기">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-600"></i>
-              <span>샘플</span>
-            </button>
-            <button id="mobileShareBtn" type="button" class="inline-flex items-center gap-1 px-2.5 h-9 rounded-xl bg-ink-900 active:bg-ink-800 text-white text-xs font-bold transition" title="공유 및 모임 설정">
-              <i data-lucide="share-2" class="w-3.5 h-3.5 text-amber-300"></i>
+            <button id="mobileShareBtn" type="button" class="inline-flex items-center gap-1 px-3 h-9 rounded-xl bg-ink-900 active:bg-ink-800 text-white text-xs font-bold transition" title="공유 및 모임 설정">
+              <i data-lucide="users" class="w-3.5 h-3.5 text-amber-300"></i>
               <span>모임</span>
             </button>
           </div>
@@ -223,11 +223,6 @@
             <button type="button" data-font-theme="heritage" class="font-theme-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-ink-900 transition">감성 미식</button>
             <button type="button" data-font-theme="friendly" class="font-theme-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-ink-900 transition">맛집노트</button>
           </div>
-
-          <button id="loadSampleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-ivory-200 hover:bg-ivory-300 text-ink-800 text-xs font-bold transition">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-600"></i>
-            <span>샘플 14곳 채우기</span>
-          </button>
 
           <button id="openShareModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-ink-900 hover:bg-ink-800 text-white text-xs font-bold transition">
             <i data-lucide="users" class="w-3.5 h-3.5 text-amber-300"></i>
@@ -257,7 +252,7 @@
         </div>
 
         <div id="roomStatusPill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white border border-ivory-300 text-[11px] font-bold text-ink-800 shrink-0">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="roomStatusDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
           <span id="currentRoomLabel">전체 공개 광장</span>
           <button id="quickRoomChangeBtn" type="button" class="ml-0.5 text-[10px] font-extrabold text-visitor-600 hover:underline">변경</button>
         </div>
@@ -275,33 +270,6 @@
         </button>
         <button id="quickCopyInviteBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-visitor-50 hover:bg-visitor-100 border border-visitor-200 text-[11px] font-bold text-visitor-700 transition whitespace-nowrap">
           <i data-lucide="copy" class="w-3 h-3"></i> 초대
-        </button>
-        <button id="pwaInstallTriggerBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[11px] font-bold text-emerald-700 transition whitespace-nowrap" title="스마트폰 홈 화면에 앱으로 설치하기">
-          <i data-lucide="smartphone" class="w-3 h-3"></i>
-          <span id="pwaTriggerLabel">앱 설치</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== PWA 설치 권장 배너 ==================== -->
-  <div id="pwaTopBanner" class="hidden bg-gradient-to-r from-ink-900 via-ink-800 to-ink-900 text-white border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-visitor-500 to-amber-500 flex items-center justify-center shrink-0 shadow-sm">
-          <i data-lucide="map-pinned" class="w-4 h-4 text-white"></i>
-        </div>
-        <div class="min-w-0">
-          <p class="text-xs font-extrabold truncate">맛동여지도를 앱처럼 사용해 보세요</p>
-          <p id="pwaBannerSubtext" class="text-[10px] text-amber-200/90 truncate">홈 화면에 추가하면 전체 화면으로 빠르게 열립니다</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="pwaBannerActionBtn" type="button" class="px-3 py-1.5 rounded-xl bg-visitor-500 hover:bg-visitor-600 active:scale-95 text-white text-[11px] font-extrabold transition">
-          설치하기
-        </button>
-        <button id="pwaBannerDismissBtn" type="button" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition" aria-label="설치 배너 닫기">
-          <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
@@ -640,7 +608,7 @@
 
         <div class="flex items-center gap-2 pt-2">
           <button id="cancelFormBtn" type="button" class="flex-1 py-3 rounded-xl bg-ivory-200 hover:bg-ivory-300 text-ink-800 text-sm font-bold transition">취소</button>
-          <button type="submit" class="flex-[2] py-3 rounded-xl bg-gradient-to-r from-visitor-500 to-amber-500 hover:from-visitor-600 hover:to-amber-600 text-white text-sm font-extrabold shadow-md shadow-visitor-500/20 transition">저장하기</button>
+          <button id="submitFormBtn" type="submit" class="flex-[2] py-3 rounded-xl bg-gradient-to-r from-visitor-500 to-amber-500 hover:from-visitor-600 hover:to-amber-600 text-white text-sm font-extrabold shadow-md shadow-visitor-500/20 transition">저장하기</button>
         </div>
       </form>
     </div>
@@ -682,7 +650,7 @@
     </button>
   </div>
 
-  <!-- ==================== 공유 · 모임 코드 · 내 프로필 모달 ==================== -->
+  <!-- ==================== 공유 · 모임 코드 모달 ==================== -->
   <div id="shareModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-ink-900/60 backdrop-blur-sm p-0 sm:p-4 overflow-y-auto">
     <div class="modal-animate modal-sheet-mobile bg-white rounded-t-3xl sm:rounded-3xl border-t sm:border border-ivory-300 shadow-2xl w-full max-w-lg sm:my-auto overflow-hidden pb-safe">
       <div class="sm:hidden flex justify-center pt-2.5 pb-0.5 bg-ivory-50">
@@ -691,7 +659,7 @@
       <div class="flex items-center justify-between px-5 py-3.5 sm:py-4 bg-ivory-50 border-b border-ivory-200">
         <div>
           <h3 class="font-display-title text-base sm:text-lg font-extrabold text-ink-900">🌐 사람들과 함께 쓰는 맛동여지도</h3>
-          <p class="text-[11px] text-slate-500">모임 코드를 나누고 전국 맛집 리스트를 공유해 보세요</p>
+          <p class="text-[11px] text-slate-500">닉네임과 우리끼리 모임 코드를 설정해 보세요</p>
         </div>
         <button id="closeShareModalBtn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-ink-900 hover:bg-ivory-200 transition">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -726,128 +694,8 @@
             <button type="button" data-preset-room="전주미식회" class="preset-room-btn px-2.5 py-1 rounded-lg bg-ivory-100 hover:bg-ivory-200 text-[11px] font-bold text-ink-800">#전주미식회</button>
           </div>
           <button id="copyInviteMsgBtn" type="button" class="w-full py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="copy" class="w-3.5 h-3.5"></i> 카카오톡 / 메신저 초대 문구 복사하기
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> 모임 자동 입장 링크 &amp; 초대 문구 복사
           </button>
-        </div>
-
-        <!-- JSON 백업 & 친구와 파일 주고받기 -->
-        <div class="p-4 rounded-2xl bg-ivory-50 border border-ivory-200 space-y-2.5">
-          <p class="text-xs font-extrabold text-ink-900">📦 맛집 리스트 파일 주고받기 (JSON)</p>
-          <p class="text-[11px] text-slate-500">내 맛집 지도를 JSON 파일로 내보내거나 친구가 보낸 파일을 합칠 수 있어요.</p>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="exportJsonBtn" type="button" class="py-2.5 px-3 rounded-xl bg-white hover:bg-ivory-100 border border-ivory-300 text-xs font-bold text-ink-800 flex items-center justify-center gap-1.5 transition">
-              <i data-lucide="download" class="w-3.5 h-3.5 text-visitor-500"></i> 내보내기
-            </button>
-            <label class="py-2.5 px-3 rounded-xl bg-white hover:bg-ivory-100 border border-ivory-300 text-xs font-bold text-ink-800 flex items-center justify-center gap-1.5 transition cursor-pointer">
-              <i data-lucide="upload" class="w-3.5 h-3.5 text-local-600"></i> 가져오기
-              <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
-            </label>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== PWA 앱 설치 & 배포 파일 센터 모달 ==================== -->
-  <div id="pwaInstallModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-ink-900/60 backdrop-blur-sm p-0 sm:p-4 overflow-y-auto">
-    <div class="modal-animate modal-sheet-mobile bg-white rounded-t-3xl sm:rounded-3xl border-t sm:border border-ivory-300 shadow-2xl w-full max-w-lg sm:my-auto overflow-hidden pb-safe">
-      <div class="sm:hidden flex justify-center pt-2.5 pb-0.5 bg-ivory-50">
-        <span class="w-10 h-1.5 rounded-full bg-ivory-300"></span>
-      </div>
-      <div class="flex items-center justify-between px-5 py-3.5 sm:py-4 bg-ivory-50 border-b border-ivory-200">
-        <div>
-          <h3 class="font-display-title text-base sm:text-lg font-extrabold text-ink-900">📱 맛동여지도 앱 설치 (PWA)</h3>
-          <p class="text-[11px] text-slate-500">스토어 없이 무료로 스마트폰 바탕화면에 앱처럼 설치하세요</p>
-        </div>
-        <button id="closePwaModalBtn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-ink-900 hover:bg-ivory-200 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <div class="p-4 sm:p-5 space-y-4 max-h-[82dvh] overflow-y-auto">
-        <!-- 현재 앱 상태 & 아이콘 미리보기 -->
-        <div class="p-4 rounded-2xl bg-gradient-to-br from-ivory-50 to-amber-50/70 border border-ivory-300 space-y-3">
-          <div class="flex items-center gap-3">
-            <img id="pwaIconPreviewImg" alt="맛동여지도 앱 아이콘 (우클릭/길게 눌러 저장 가능)" class="w-14 h-14 rounded-2xl shadow-md border border-white shrink-0" />
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-sm font-extrabold text-ink-900">맛동여지도</span>
-                <span id="pwaEnvBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-white border border-ivory-300 text-slate-600">환경 확인 중</span>
-              </div>
-              <p id="pwaStatusDesc" class="text-xs text-slate-600 mt-0.5">설치 가능 여부를 확인하고 있습니다.</p>
-            </div>
-          </div>
-
-          <!-- 안드로이드/크롬 네이티브 원클릭 설치 버튼 -->
-          <button id="pwaNativeInstallBtn" type="button" class="hidden w-full py-3 px-4 rounded-xl bg-gradient-to-r from-visitor-500 to-amber-500 hover:from-visitor-600 hover:to-amber-600 active:scale-[0.99] text-white text-sm font-extrabold shadow-md shadow-visitor-500/25 flex items-center justify-center gap-2 transition">
-            <i data-lucide="download" class="w-4 h-4"></i>
-            <span>지금 바로 홈 화면에 앱 설치하기</span>
-          </button>
-
-          <!-- 기기별 안내 박스 -->
-          <div class="p-3 rounded-xl bg-white/90 border border-ivory-200 text-xs text-slate-700 space-y-1.5">
-            <p class="font-extrabold text-ink-900">📲 스마트폰 설치 방법</p>
-            <ul id="pwaManualSteps" class="space-y-1 text-[11px] leading-relaxed text-slate-600 list-disc pl-4">
-              <li><b>안드로이드 (Chrome / 삼성 인터넷)</b>: 우측 상단 메뉴(⋮) → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b></li>
-              <li><b>아이폰 (Safari)</b>: 하단 <b>공유 버튼(⬆️)</b> → 아래로 스크롤 → <b>홈 화면에 추가</b> → <b>추가</b></li>
-            </ul>
-          </div>
-        </div>
-
-        <!-- 무료 웹 배포용 PWA 4종 파일 받기 / 복사 센터 -->
-        <div class="p-4 rounded-2xl bg-white border border-ivory-300 space-y-3">
-          <div>
-            <h4 class="text-xs sm:text-sm font-extrabold text-ink-900 flex items-center gap-1.5">
-              <span>🚀</span> 무료 배포용 PWA 파일 받기 (다운로드 &amp; 복사)
-            </h4>
-            <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
-              미리보기 창에서 파일 다운로드가 막힐 경우, 아래 <b>복사</b> 버튼으로 코드를 바로 복사하거나 위 아이콘을 <b>우클릭 → 다른 이름으로 저장</b>해 주세요!
-            </p>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <button id="downloadManifestBtn" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-ivory-100 hover:bg-ivory-200 border border-ivory-300 text-xs font-extrabold text-ink-900 transition">
-              <i data-lucide="download" class="w-3.5 h-3.5 text-visitor-600"></i>
-              <span>manifest.json</span>
-            </button>
-            <button id="copyManifestBtn" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-visitor-50 hover:bg-visitor-100 border border-visitor-200 text-xs font-extrabold text-visitor-700 transition">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              <span>manifest 코드 복사</span>
-            </button>
-
-            <button id="downloadSwBtn" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-ivory-100 hover:bg-ivory-200 border border-ivory-300 text-xs font-extrabold text-ink-900 transition">
-              <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-600"></i>
-              <span>sw.js</span>
-            </button>
-            <button id="copySwBtn" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-extrabold text-emerald-700 transition">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              <span>sw.js 코드 복사</span>
-            </button>
-
-            <button id="downloadIconBtn" type="button" class="col-span-2 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-extrabold text-amber-900 transition">
-              <i data-lucide="image" class="w-3.5 h-3.5 text-amber-600"></i>
-              <span>icon-512.png 다운로드 (안 될 땐 위 아이콘 우클릭 저장)</span>
-            </button>
-          </div>
-
-          <!-- 코드 직접 확인용 접이식 박스 -->
-          <details class="rounded-xl bg-ivory-50 border border-ivory-200 p-2.5 text-[11px]">
-            <summary class="font-bold text-ink-800 cursor-pointer select-none">👀 manifest.json / sw.js 코드 직접 보기</summary>
-            <div class="mt-2 space-y-2">
-              <div>
-                <p class="font-bold text-slate-500 mb-1">manifest.json</p>
-                <pre id="manifestCodePreview" class="p-2 rounded-lg bg-ink-900 text-amber-100 text-[10px] overflow-x-auto max-h-32"></pre>
-              </div>
-              <div>
-                <p class="font-bold text-slate-500 mb-1">sw.js</p>
-                <pre id="swCodePreview" class="p-2 rounded-lg bg-ink-900 text-emerald-100 text-[10px] overflow-x-auto max-h-32"></pre>
-              </div>
-            </div>
-          </details>
-
-          <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900 leading-relaxed">
-            <b>💡 30초 무료 배포 팁:</b> 폴더에 4개 파일(<code class="font-bold">index.html</code>, <code class="font-bold">manifest.json</code>, <code class="font-bold">sw.js</code>, <code class="font-bold">icon-512.png</code>)을 모은 뒤 <b>app.netlify.com/drop</b> 화면에 폴더째 끌어다 놓으면 즉시 스마트폰에서 설치 가능한 HTTPS 주소가 생성됩니다.
-          </div>
         </div>
       </div>
     </div>
@@ -892,6 +740,18 @@
 
   <!-- ==================== 애플리케이션 스크립트 ==================== -->
   <script>
+    // =========================================================================
+    // 🔥 [실시간 공유 설정] 아래 따옴표 안에 내 Firebase 설정값을 붙여넣으세요!
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
     // ==================== 1. 대한민국 17개 광역시·도 및 폴백 시·군·구 데이터 ====================
     const PROVINCES = [
       { code: '11', name: '서울특별시', short: '서울', dx: 0, dy: -4 },
@@ -981,9 +841,20 @@
     let sortBy = 'rating';
     let mobileView = 'map';           // 'map' | 'list' | 'ranking'
 
+    // Firebase 실시간 클라우드 상태
+    let db = null;
+    let isCloudEnabled = false;
+    let cloudSyncError = null;
+    let unsubscribeRoom = null;
+    let activeDetailId = null;
+
+    // URL 파라미터 (?room=모임코드) 자동 감지
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialRoomFromUrl = (urlParams.get('room') || '').trim();
+
     // 협업 / 프로필 상태
     let currentScope = 'public';      // 'public' | 'private'
-    let currentRoom = '';             // '' = 전체 공개 광장
+    let currentRoom = initialRoomFromUrl;
     let userNickname = localStorage.getItem('matdong_nickname_v2') || '미식탐험가';
     let clientUserId = localStorage.getItem('matdong_uid_v2') || ('u_' + Math.random().toString(36).slice(2, 10));
     localStorage.setItem('matdong_uid_v2', clientUserId);
@@ -1038,7 +909,7 @@
         el.style.opacity = '0';
         el.style.transform = 'translateY(8px)';
         setTimeout(() => el.remove(), 260);
-      }, 2800);
+      }, 3000);
     }
 
     function copyTextSafely(text, successMsg) {
@@ -1062,53 +933,235 @@
         document.execCommand('copy');
         showToast(successMsg, 'success');
       } catch {
-        showToast('복사에 실패했습니다. 코드를 직접 선택해 복사해 주세요.', 'error');
+        showToast('복사에 실패했습니다. 다시 시도해 주세요.', 'error');
       }
       document.body.removeChild(ta);
     }
 
-    function makeIllustrationThumb(emoji, title, bg, accent) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
-        <defs>
-          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="${bg}"/>
-            <stop offset="100%" stop-color="#FFFDF9"/>
-          </linearGradient>
-        </defs>
-        <rect width="480" height="320" fill="url(#bg)"/>
-        <circle cx="240" cy="140" r="82" fill="#FFFFFF" opacity="0.82"/>
-        <circle cx="240" cy="140" r="96" fill="none" stroke="${accent}" stroke-width="2" stroke-dasharray="6 6" opacity="0.35"/>
-        <text x="240" y="164" text-anchor="middle" font-size="74">${emoji}</text>
-        <text x="240" y="274" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="700" fill="${accent}">${escapeHtml(title)}</text>
-      </svg>`;
-      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    // ==================== 4. 실시간 Firebase Firestore + 로컬 하이브리드 저장소 ====================
+    function initFirebaseCloud() {
+      try {
+        const hasConfig = Boolean(
+          FIREBASE_CONFIG &&
+          FIREBASE_CONFIG.apiKey &&
+          FIREBASE_CONFIG.apiKey.trim() !== '' &&
+          FIREBASE_CONFIG.projectId &&
+          FIREBASE_CONFIG.projectId.trim() !== ''
+        );
+        if (hasConfig && window.firebase) {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(FIREBASE_CONFIG);
+          }
+          db = firebase.firestore();
+          isCloudEnabled = true;
+          cloudSyncError = null;
+        } else {
+          db = null;
+          isCloudEnabled = false;
+        }
+      } catch (err) {
+        console.error('Firebase 초기화 실패:', err);
+        db = null;
+        isCloudEnabled = false;
+        cloudSyncError = 'Firebase 설정값을 다시 확인해 주세요.';
+      }
+      updateSyncBadgeUI();
     }
 
-    // ==================== 4. 데이터 저장소 (LocalStorage 공간 분리) ====================
+    function isUsingCloudNow() {
+      return currentScope === 'public' && isCloudEnabled && Boolean(db);
+    }
+
+    function getRoomDocId() {
+      const clean = (currentRoom || '').trim();
+      if (!clean) return 'plaza_public';
+      return 'room_' + clean.replace(/[\/\\.#$\[\]]/g, '_');
+    }
+
+    function getRoomCollectionRef() {
+      return db.collection('rooms').doc(getRoomDocId()).collection('restaurants');
+    }
+
     function getStorageKey() {
       if (currentScope === 'private') return `matdong_v2_private_${clientUserId}`;
       const roomSlug = currentRoom ? encodeURIComponent(currentRoom) : 'plaza';
       return `matdong_v2_public_${roomSlug}`;
     }
 
-    function loadRestaurants() {
+    function getLocalCachedRestaurants(key = getStorageKey()) {
       try {
-        const raw = localStorage.getItem(getStorageKey());
-        restaurants = raw ? JSON.parse(raw) : [];
-        if (!Array.isArray(restaurants)) restaurants = [];
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
       } catch {
-        restaurants = [];
+        return [];
+      }
+    }
+
+    function saveLocalRestaurants() {
+      try {
+        localStorage.setItem(getStorageKey(), JSON.stringify(restaurants));
+      } catch {
+        showToast('저장 공간이 부족합니다. 사진 수를 조금 줄여 주세요.', 'error');
       }
       renderAll();
     }
 
-    function saveRestaurants() {
-      try {
-        localStorage.setItem(getStorageKey(), JSON.stringify(restaurants));
-      } catch (e) {
-        showToast('저장 공간이 부족합니다. 사진 수를 조금 줄여 주세요.', 'error');
+    function updateSyncBadgeUI() {
+      const badge = document.getElementById('syncBadge');
+      const roomDot = document.getElementById('roomStatusDot');
+      if (!badge) return;
+
+      if (currentScope === 'public' && isCloudEnabled && !cloudSyncError) {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>실시간 공유 중`;
+        if (roomDot) roomDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+      } else if (cloudSyncError) {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-red-50 text-red-700 border border-red-200';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>동기화 오류`;
+        if (roomDot) roomDot.className = 'w-2 h-2 rounded-full bg-red-500';
+      } else {
+        badge.className = 'hidden';
+        if (roomDot) roomDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
       }
-      renderAll();
+    }
+
+    function loadRestaurants() {
+      if (typeof unsubscribeRoom === 'function') {
+        unsubscribeRoom();
+        unsubscribeRoom = null;
+      }
+
+      if (isUsingCloudNow()) {
+        cloudSyncError = null;
+        updateSyncBadgeUI();
+        unsubscribeRoom = getRoomCollectionRef().onSnapshot(
+          (snapshot) => {
+            const items = [];
+            snapshot.forEach(doc => {
+              const data = doc.data();
+              if (data && data.name) {
+                items.push({ id: doc.id, ...data });
+              }
+            });
+            items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            restaurants = items;
+            cloudSyncError = null;
+            updateSyncBadgeUI();
+            renderAll();
+
+            if (activeDetailId) {
+              const modal = document.getElementById('detailModal');
+              if (modal && !modal.classList.contains('hidden')) {
+                if (restaurants.some(r => r.id === activeDetailId)) {
+                  openDetailModal(activeDetailId, true);
+                } else {
+                  closeDetailModal();
+                }
+              }
+            }
+          },
+          (err) => {
+            console.error('Firestore 실시간 구독 오류:', err);
+            cloudSyncError = err?.code === 'permission-denied'
+              ? 'Firestore 보안 규칙에서 읽기/쓰기를 허용해 주세요.'
+              : '클라우드 연결에 실패했습니다. 네트워크 또는 Firebase 설정을 확인해 주세요.';
+            updateSyncBadgeUI();
+            showToast(cloudSyncError, 'error');
+          }
+        );
+      } else {
+        restaurants = getLocalCachedRestaurants();
+        updateSyncBadgeUI();
+        renderAll();
+      }
+    }
+
+    async function upsertRestaurantRecord(item) {
+      if (isUsingCloudNow()) {
+        const sizeBytes = new Blob([JSON.stringify(item)]).size;
+        if (sizeBytes > 920000) {
+          showToast('사진 용량이 너무 큽니다. 사진을 1~2장 줄여서 저장해 주세요.', 'error');
+          return false;
+        }
+        try {
+          await getRoomCollectionRef().doc(item.id).set(item, { merge: true });
+          return true;
+        } catch (err) {
+          console.error('Firestore 저장 오류:', err);
+          showToast('실시간 서버 저장에 실패했습니다. Firestore 규칙을 확인해 주세요.', 'error');
+          return false;
+        }
+      } else {
+        const idx = restaurants.findIndex(x => x.id === item.id);
+        if (idx >= 0) restaurants[idx] = item;
+        else restaurants.unshift(item);
+        saveLocalRestaurants();
+        return true;
+      }
+    }
+
+    async function deleteRestaurantRecord(id) {
+      if (isUsingCloudNow()) {
+        try {
+          await getRoomCollectionRef().doc(id).delete();
+          return true;
+        } catch (err) {
+          console.error('Firestore 삭제 오류:', err);
+          showToast('삭제에 실패했습니다. 권한 설정을 확인해 주세요.', 'error');
+          return false;
+        }
+      } else {
+        restaurants = restaurants.filter(x => x.id !== id);
+        saveLocalRestaurants();
+        return true;
+      }
+    }
+
+    async function upvoteRestaurantRecord(item, field) {
+      if (isUsingCloudNow()) {
+        try {
+          await getRoomCollectionRef().doc(item.id).update({
+            [field]: firebase.firestore.FieldValue.increment(1),
+          });
+          return true;
+        } catch (err) {
+          console.error('추천 반영 오류:', err);
+          showToast('추천 반영에 실패했습니다.', 'error');
+          return false;
+        }
+      } else {
+        item[field] = (Number(item[field]) || 0) + 1;
+        saveLocalRestaurants();
+        return true;
+      }
+    }
+
+    async function addReviewRecord(item, reviewObj) {
+      if (isUsingCloudNow()) {
+        try {
+          if (Array.isArray(item.reviews) && item.reviews.length > 0) {
+            await getRoomCollectionRef().doc(item.id).update({
+              reviews: firebase.firestore.FieldValue.arrayUnion(reviewObj),
+            });
+          } else {
+            const baseReviews = computeRestaurantMetrics(item).reviews;
+            await getRoomCollectionRef().doc(item.id).set({
+              reviews: [...baseReviews, reviewObj],
+            }, { merge: true });
+          }
+          return true;
+        } catch (err) {
+          console.error('평가 등록 오류:', err);
+          showToast('평가 등록에 실패했습니다.', 'error');
+          return false;
+        }
+      } else {
+        if (!Array.isArray(item.reviews)) item.reviews = computeRestaurantMetrics(item).reviews;
+        item.reviews.push(reviewObj);
+        saveLocalRestaurants();
+        return true;
+      }
     }
 
     // ==================== 5. 현지인 vs 외지인 지표 계산 ====================
@@ -1234,7 +1287,6 @@
         geoProvinces = topojson.feature(provTopo, provTopo.objects[provKey]);
         geoMunicipalities = topojson.feature(muniTopo, muniTopo.objects[muniKey]);
 
-        // 시·군·구 목록을 TopoJSON 기준으로 최신화
         const built = {};
         geoMunicipalities.features.forEach(f => {
           const pCode = String(f.properties.code || '').slice(0, 2);
@@ -1358,7 +1410,6 @@
         else areaInd.innerHTML = `<span>🇰🇷 전국 전체</span>`;
       }
 
-      // 하단 칩 렌더링
       if (!chipList) return;
       if (selectedProvince && mapMode === 'drilldown') {
         const munis = muniByProvince[selectedProvince] || [];
@@ -1499,7 +1550,6 @@
       svg.selectAll('*').remove();
       svg.attr('viewBox', `0 0 ${width} ${height}`);
 
-      // 입체 지형 그림자 필터 + 은은한 경위도 그리드
       const defs = svg.append('defs');
       const shadow = defs.append('filter').attr('id', 'mapShadow').attr('x', '-10%').attr('y', '-10%').attr('width', '130%').attr('height', '130%');
       shadow.append('feDropShadow')
@@ -1509,7 +1559,6 @@
         .attr('flood-color', mapTheme === 'night' ? '#000000' : '#475569')
         .attr('flood-opacity', mapTheme === 'night' ? 0.45 : 0.16);
 
-      // 배경 경위도 격자
       const gridGroup = svg.append('g').attr('class', 'pointer-events-none');
       const gridColor = mapTheme === 'night' ? 'rgba(148,163,184,0.09)' : (mapTheme === 'atlas' ? 'rgba(100,116,139,0.12)' : 'rgba(148,163,184,0.12)');
       for (let x = 40; x < width; x += 60) {
@@ -1519,7 +1568,6 @@
         gridGroup.append('line').attr('x1', 0).attr('y1', y).attr('x2', width).attr('y2', y).attr('stroke', gridColor).attr('stroke-dasharray', '3 5');
       }
 
-      // 좌측 상단 미니멀 나침반 방위표
       const compass = svg.append('g').attr('transform', 'translate(34, 38)').attr('class', 'pointer-events-none opacity-75');
       const compColor = mapTheme === 'night' ? '#94A3B8' : '#64748B';
       compass.append('circle').attr('r', 14).attr('fill', 'none').attr('stroke', compColor).attr('stroke-width', 1).attr('opacity', 0.5);
@@ -1527,7 +1575,6 @@
       compass.append('polygon').attr('points', '0,11 3.5,0 0,2 -3.5,0').attr('fill', compColor).attr('opacity', 0.55);
       compass.append('text').attr('y', -15).attr('text-anchor', 'middle').attr('font-size', 8).attr('font-weight', 800).attr('fill', compColor).text('N');
 
-      // 표시할 피처 결정
       let features = [];
       let isMuniView = false;
       if (mapMode === 'all-muni') {
@@ -1622,7 +1669,6 @@
           }
         });
 
-      // 라벨 및 카운트 배지 렌더링
       const labelFill = mapTheme === 'night' ? '#F8FAFC' : '#1C1917';
       const labelHalo = mapTheme === 'night' ? 'rgba(15,23,42,0.85)' : 'rgba(255,255,255,0.88)';
 
@@ -1682,7 +1728,6 @@
         });
       }
 
-      // 줌/팬 설정 (드릴다운 & 전국 시·군·구 모드)
       if (mapMode === 'all-muni' || mapMode === 'drilldown') {
         zoomControls?.classList.remove('hidden');
         if (svgEl) svgEl.style.touchAction = 'none';
@@ -1771,7 +1816,6 @@
       return `
         <article class="bg-white rounded-3xl border border-ivory-300 hover:border-visitor-300 shadow-sm hover:shadow-md transition overflow-hidden p-3.5 sm:p-4">
           <div class="flex gap-3 sm:gap-4">
-            <!-- 썸네일 -->
             <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden shrink-0 border border-ivory-200 cursor-pointer group" data-action="photo" data-id="${r.id}">
               ${coverPhoto
                 ? `<img src="${coverPhoto}" alt="${escapeHtml(r.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />`
@@ -1782,7 +1826,6 @@
               ${photoCount > 1 ? `<span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-ink-900/80 text-white text-[10px] font-bold">+${photoCount - 1}</span>` : ''}
             </div>
 
-            <!-- 본문 -->
             <div class="flex-1 min-w-0 space-y-1.5">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
@@ -1808,7 +1851,6 @@
               ${r.menu ? `<p class="text-xs font-bold text-ink-800 truncate">🍽️ ${escapeHtml(r.menu)}</p>` : ''}
               ${r.memo ? `<p class="text-xs text-slate-500 line-clamp-2">${escapeHtml(r.memo)}</p>` : ''}
 
-              <!-- 현지인 vs 외지인 평점 & 비율 바 -->
               <div class="pt-1 space-y-1">
                 <div class="flex items-center justify-between text-[11px] font-bold">
                   <span class="text-local-700">🏠 현지인 ${m.localAvg ? `★${m.localAvg.toFixed(1)}` : '-'} (${m.localVotes})</span>
@@ -1822,7 +1864,6 @@
             </div>
           </div>
 
-          <!-- 태그 & 하단 액션 바 -->
           <div class="mt-3 pt-2.5 border-t border-ivory-100 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1 flex-wrap">
               ${(r.tags || []).slice(0, 4).map(t => `<span class="px-2 py-0.5 rounded-lg bg-ivory-100 text-[10px] font-semibold text-slate-600">#${escapeHtml(t)}</span>`).join('')}
@@ -1863,17 +1904,15 @@
           <div class="bg-white rounded-3xl border border-ivory-300 p-8 text-center space-y-3">
             <div class="w-14 h-14 mx-auto rounded-2xl bg-ivory-100 flex items-center justify-center text-3xl">🗺️</div>
             <div>
-              <p class="font-display-title text-base font-extrabold text-ink-900">아직 조건에 맞는 맛집이 없어요</p>
-              <p class="text-xs text-slate-500 mt-1">나만의 찐맛집을 기록하거나 전국 샘플 14곳을 채워 바로 체험해 보세요!</p>
+              <p class="font-display-title text-base font-extrabold text-ink-900">아직 등록된 맛집이 없어요</p>
+              <p class="text-xs text-slate-500 mt-1">원하는 시·군·구를 선택하고 나만의 찐맛집을 첫 번째로 기록해 보세요!</p>
             </div>
-            <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-              <button id="emptyAddBtn" type="button" class="px-4 py-2 rounded-xl bg-visitor-500 hover:bg-visitor-600 text-white text-xs font-extrabold transition">+ 첫 맛집 기록하기</button>
-              <button id="emptySampleBtn" type="button" class="px-4 py-2 rounded-xl bg-ivory-200 hover:bg-ivory-300 text-ink-800 text-xs font-bold transition">✨ 샘플 14곳 채우기</button>
+            <div class="flex items-center justify-center pt-1">
+              <button id="emptyAddBtn" type="button" class="px-4 py-2.5 rounded-xl bg-visitor-500 hover:bg-visitor-600 text-white text-xs font-extrabold transition">+ 첫 맛집 기록하기</button>
             </div>
           </div>
         `;
         document.getElementById('emptyAddBtn')?.addEventListener('click', () => openFormModal());
-        document.getElementById('emptySampleBtn')?.addEventListener('click', loadSampleData);
         return;
       }
 
@@ -1881,7 +1920,7 @@
       if (window.lucide) lucide.createIcons();
 
       container.querySelectorAll('[data-action]').forEach(el => {
-        el.addEventListener('click', (e) => {
+        el.addEventListener('click', async (e) => {
           e.stopPropagation();
           const action = el.getAttribute('data-action');
           const id = el.getAttribute('data-id');
@@ -1893,13 +1932,11 @@
             if (item.photos && item.photos.length > 0) openLightbox(item.photos, 0);
             else openDetailModal(id);
           } else if (action === 'upvote-local') {
-            item.localUpvotes = (Number(item.localUpvotes) || 0) + 1;
-            saveRestaurants();
-            showToast(`'${item.name}' 현지인 추천 +1! 🏠`, 'success');
+            const ok = await upvoteRestaurantRecord(item, 'localUpvotes');
+            if (ok) showToast(`'${item.name}' 현지인 추천 +1! 🏠`, 'success');
           } else if (action === 'upvote-visitor') {
-            item.visitorUpvotes = (Number(item.visitorUpvotes) || 0) + 1;
-            saveRestaurants();
-            showToast(`'${item.name}' 외지인 추천 +1! 🧳`, 'success');
+            const ok = await upvoteRestaurantRecord(item, 'visitorUpvotes');
+            if (ok) showToast(`'${item.name}' 외지인 추천 +1! 🧳`, 'success');
           } else if (action === 'share-card') {
             shareRestaurantCard(item);
           }
@@ -1915,9 +1952,10 @@
     }
 
     // ==================== 9. 맛집 상세 모달 & 추가 평가 ====================
-    function openDetailModal(id) {
+    function openDetailModal(id, keepOpen = false) {
       const r = restaurants.find(x => x.id === id);
       if (!r) return;
+      activeDetailId = id;
       const m = computeRestaurantMetrics(r);
       const pMeta = PROVINCE_MAP[r.provinceCode] || { name: '', short: '' };
 
@@ -1934,7 +1972,6 @@
           </div>
         ` : ''}
 
-        <!-- 현지인 vs 외지인 비교 대시보드 -->
         <div class="grid grid-cols-2 gap-2.5">
           <div class="p-3 rounded-2xl bg-local-50 border border-local-200 text-center">
             <div class="text-xs font-extrabold text-local-700">🏠 현지인 평점</div>
@@ -1954,7 +1991,6 @@
           ${(r.tags || []).length ? `<div class="flex flex-wrap gap-1 pt-1">${r.tags.map(t => `<span class="px-2 py-0.5 rounded-lg bg-white border border-ivory-200 text-[10px] font-bold text-slate-600">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
         </div>
 
-        <!-- 추가 현지인/외지인 평가 남기기 -->
         <form id="addReviewForm" class="p-3.5 rounded-2xl bg-white border border-ivory-300 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold text-ink-900">✍️ 현지인 / 외지인 추가 평가 남기기</span>
@@ -1977,7 +2013,6 @@
           </div>
         </form>
 
-        <!-- 누적 평가 목록 -->
         <div class="space-y-2">
           <p class="text-xs font-extrabold text-slate-500">누적 평가 (${m.reviews.length}건)</p>
           ${m.reviews.slice().reverse().map(rv => `
@@ -1994,7 +2029,6 @@
           `).join('')}
         </div>
 
-        <!-- 하단 관리 버튼 -->
         <div class="flex items-center gap-2 pt-2 border-t border-ivory-200">
           <button id="detailShareBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-ivory-100 hover:bg-ivory-200 text-ink-800 text-xs font-bold transition">🔗 공유 복사</button>
           <button id="detailEditBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-ink-900 hover:bg-ink-800 text-white text-xs font-bold transition">✏️ 수정</button>
@@ -2012,16 +2046,16 @@
         revLabel.textContent = `★ ${Number(revRange.value).toFixed(1)}`;
       });
 
-      document.getElementById('addReviewForm')?.addEventListener('submit', (e) => {
+      document.getElementById('addReviewForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const type = body.querySelector('input[name="revType"]:checked')?.value || 'local';
         const rating = Number(revRange.value);
         const memo = document.getElementById('reviewMemoInput').value.trim();
-        if (!Array.isArray(r.reviews)) r.reviews = computeRestaurantMetrics(r).reviews;
-        r.reviews.push({ type, rating, memo, author: userNickname, createdAt: Date.now() });
-        saveRestaurants();
-        showToast('추가 평가가 등록되었습니다! ⭐', 'success');
-        openDetailModal(r.id);
+        const ok = await addReviewRecord(r, { type, rating, memo, author: userNickname, createdAt: Date.now() });
+        if (ok) {
+          showToast('추가 평가가 등록되었습니다! ⭐', 'success');
+          if (!isUsingCloudNow()) openDetailModal(r.id, true);
+        }
       });
 
       document.getElementById('detailShareBtn')?.addEventListener('click', () => shareRestaurantCard(r));
@@ -2029,19 +2063,23 @@
         closeDetailModal();
         openFormModal(r);
       });
-      document.getElementById('detailDeleteBtn')?.addEventListener('click', () => {
-        restaurants = restaurants.filter(x => x.id !== r.id);
-        saveRestaurants();
-        closeDetailModal();
-        showToast(`'${r.name}' 맛집을 삭제했습니다.`, 'info');
+      document.getElementById('detailDeleteBtn')?.addEventListener('click', async () => {
+        const ok = await deleteRestaurantRecord(r.id);
+        if (ok) {
+          closeDetailModal();
+          showToast(`'${r.name}' 맛집을 삭제했습니다.`, 'info');
+        }
       });
 
-      const modal = document.getElementById('detailModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      if (!keepOpen) {
+        const modal = document.getElementById('detailModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
     }
 
     function closeDetailModal() {
+      activeDetailId = null;
       const modal = document.getElementById('detailModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
@@ -2123,7 +2161,7 @@
         reader.onload = (e) => {
           const img = new Image();
           img.onload = () => {
-            const maxDim = 720;
+            const maxDim = 640;
             let w = img.width;
             let h = img.height;
             if (w > maxDim || h > maxDim) {
@@ -2134,7 +2172,7 @@
             canvas.width = w;
             canvas.height = h;
             canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', 0.72));
+            resolve(canvas.toDataURL('image/jpeg', 0.68));
           };
           img.onerror = reject;
           img.src = e.target.result;
@@ -2227,7 +2265,7 @@
       lb.classList.remove('flex');
     }
 
-    // ==================== 12. 공유 · 모임 · 샘플 데이터 ====================
+    // ==================== 12. 공유 · 모임 코드 ====================
     function updateSpaceBarUI() {
       document.getElementById('headerNickname').textContent = userNickname;
       const roomLabel = document.getElementById('currentRoomLabel');
@@ -2247,6 +2285,7 @@
         roomPill?.classList.remove('hidden');
         if (roomLabel) roomLabel.textContent = currentRoom ? `#${currentRoom}` : '전체 공개 광장';
       }
+      updateSyncBadgeUI();
     }
 
     function openShareModal() {
@@ -2264,63 +2303,48 @@
       modal.classList.remove('flex');
     }
 
+    function buildInviteUrl() {
+      if (location.protocol !== 'http:' && location.protocol !== 'https:') return '';
+      const base = location.origin + location.pathname;
+      return currentRoom ? `${base}?room=${encodeURIComponent(currentRoom)}` : base;
+    }
+
+    function syncUrlRoomParam() {
+      try {
+        if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+        const url = new URL(window.location.href);
+        if (currentRoom) url.searchParams.set('room', currentRoom);
+        else url.searchParams.delete('room');
+        window.history.replaceState({}, '', url.toString());
+      } catch {}
+    }
+
     function copyInviteMessage() {
       const roomText = currentRoom ? `모임 코드: [${currentRoom}]` : '전체 공개 광장';
-      const msg = `🗺️ [맛동여지도] 우리 같이 대한민국 맛집 지도 채워요!\n📍 ${roomText}\n👤 초대자: ${userNickname}\n🏠 현지인 찐맛집 vs 🧳 외지인 추천 맛집을 한눈에 비교해 보세요!`;
-      copyTextSafely(msg, '초대 문구를 복사했습니다! 카카오톡에 바로 붙여넣어 보세요.');
+      const inviteUrl = buildInviteUrl();
+      const msg = [
+        `🗺️ [맛동여지도] 우리 같이 대한민국 맛집 지도 채워요!`,
+        `📍 ${roomText}`,
+        `👤 초대자: ${userNickname}`,
+        inviteUrl ? `🔗 바로 입장하기: ${inviteUrl}` : '',
+        `🏠 현지인 찐맛집 vs 🧳 외지인 추천 맛집을 실시간으로 함께 기록해 보세요!`,
+      ].filter(Boolean).join('\n');
+      copyTextSafely(msg, '초대 링크와 문구를 복사했습니다! 카카오톡에 바로 붙여넣어 보세요.');
     }
 
     function shareRestaurantCard(r) {
       const pMeta = PROVINCE_MAP[r.provinceCode] || { short: '' };
       const m = computeRestaurantMetrics(r);
+      const inviteUrl = buildInviteUrl();
       const text = [
         `🍽️ [맛동여지도 추천] ${r.name}`,
         `📍 위치: ${pMeta.short} ${r.municipality} (${r.category})`,
         r.menu ? `⭐ 대표 메뉴: ${r.menu}` : '',
         `🏆 평점: ★${m.overallAvg.toFixed(1)} (🏠 현지인 ${m.localAvg ? m.localAvg.toFixed(1) : '-'} / 🧳 외지인 ${m.visitorAvg ? m.visitorAvg.toFixed(1) : '-'})`,
         r.memo ? `💬 한줄평: "${r.memo}"` : '',
+        inviteUrl ? `🗺️ 지도 보기: ${inviteUrl}` : '',
       ].filter(Boolean).join('\n');
       copyTextSafely(text, `'${r.name}' 추천 카드를 복사했습니다!`);
-    }
-
-    function loadSampleData() {
-      const samples = [
-        { provinceCode: '11', municipality: '마포구', name: '을밀대 평양냉면', category: '국밥/면', menu: '물냉면, 녹두전', status: 'visited', recType: 'local', rating: 4.5, tags: ['노포', '평양냉면', '거냉'], memo: '살얼음 육수와 굵은 메밀면의 완벽한 밸런스. 마포 토박이 최애집.', author: '마포토박이', localUpvotes: 6, visitorUpvotes: 4, reviews: [{ type: 'local', rating: 5.0, memo: '해장으로도 최고인 찐 단골집', author: '마포토박이' }, { type: 'visitor', rating: 4.0, memo: '입문자도 맛있게 먹는 진한 육수', author: '서울여행객' }] },
-        { provinceCode: '11', municipality: '종로구', name: '부촌육회 본점', category: '한식', menu: '육회낙지탕탕이, 육회비빔밥', status: 'visited', recType: 'visitor', rating: 4.5, tags: ['광장시장', '미쉐린', '웨이팅'], memo: '신선한 육회와 산낙지 조합이 일품. 소고기뭇국이 무한리필!', author: '미식투어', localUpvotes: 3, visitorUpvotes: 7, reviews: [{ type: 'visitor', rating: 4.5, memo: '광장시장 오면 꼭 들르는 코스', author: '미식투어' }, { type: 'local', rating: 4.5, memo: '평일 낮에 가면 덜 기다려요', author: '종로직장인' }] },
-        { provinceCode: '21', municipality: '해운대구', name: '해운대암소갈비집', category: '고기/구이', menu: '생갈비, 감자사리', status: 'visited', recType: 'visitor', rating: 5.0, tags: ['한우', '감자사리필수', '부산대표'], memo: '불판 홈에 끓여 먹는 감자사리는 정말 잊을 수 없는 맛!', author: '부산러버', localUpvotes: 4, visitorUpvotes: 8, reviews: [{ type: 'visitor', rating: 5.0, memo: '예약하고 가면 대만족', author: '부산러버' }, { type: 'local', rating: 4.5, memo: '가족 모임으로 최고', author: '해운대주민' }] },
-        { provinceCode: '21', municipality: '중구', name: '이재모피자 본점', category: '양식/분식', menu: '치즈크러스트 피자, 오븐스파게티', status: 'visited', recType: 'local', rating: 5.0, tags: ['임실치즈', '부산로컬', '치즈폭탄'], memo: '치즈가 아낌없이 올라간 부산 사람들의 자부심.', author: '남포동단골', localUpvotes: 9, visitorUpvotes: 6, reviews: [{ type: 'local', rating: 5.0, memo: '어릴 때부터 먹던 변함없는 맛', author: '남포동단골' }, { type: 'visitor', rating: 5.0, memo: '기다린 보람이 확실한 치즈 퀄리티', author: '피자매니아' }] },
-        { provinceCode: '22', municipality: '중구', name: '미성당 납작만두', category: '양식/분식', menu: '납작만두, 쫄면', status: 'visited', recType: 'local', rating: 4.5, tags: ['대구명물', '간장파송송', '분식'], memo: '고춧가루와 간장 뿌려 쫄면이랑 싸 먹으면 끝도 없이 들어가요.', author: '대구사람', localUpvotes: 5, visitorUpvotes: 2, reviews: [{ type: 'local', rating: 4.5, memo: '단순한데 계속 생각나는 중독성', author: '대구사람' }] },
-        { provinceCode: '23', municipality: '중구', name: '신포닭강정 원조', category: '고기/구이', menu: '닭강정 대/중', status: 'visited', recType: 'visitor', rating: 4.5, tags: ['신포시장', '매콤달콤', '포장'], memo: '식어도 바삭하고 매콤한 청양고추 향이 매력적입니다.', author: '인천드라이브', localUpvotes: 2, visitorUpvotes: 6, reviews: [{ type: 'visitor', rating: 4.5, memo: '시장 구경하며 포장하기 딱 좋아요', author: '인천드라이브' }] },
-        { provinceCode: '24', municipality: '동구', name: '궁전제과 충장점', category: '카페/디저트', menu: '공룡알빵, 나비파이', status: 'visited', recType: 'local', rating: 4.5, tags: ['빵지순례', '광주3대빵집', '공룡알'], memo: '바게트 속 계란감자샐러드가 가득한 공룡알빵은 필수 구매!', author: '광주빵순이', localUpvotes: 6, visitorUpvotes: 4, reviews: [{ type: 'local', rating: 4.5, memo: '나비파이 바삭함이 예술', author: '광주빵순이' }] },
-        { provinceCode: '25', municipality: '중구', name: '성심당 본점', category: '카페/디저트', menu: '튀김소보로, 명란바게트, 딸기시루', status: 'visited', recType: 'local', rating: 5.0, tags: ['대전의자랑', '가성비최고', '빵지순례'], memo: '가격은 착한데 맛은 대한민국 최정상급. 대전 여행의 이유.', author: '대전시민', localUpvotes: 12, visitorUpvotes: 11, reviews: [{ type: 'local', rating: 5.0, memo: '명란바게트와 보문산메아리 강추', author: '대전시민' }, { type: 'visitor', rating: 5.0, memo: '케이크 부띠끄까지 완벽', author: '빵투어리스트' }] },
-        { provinceCode: '31', municipality: '수원시 팔달구', name: '보영만두 북문본점', category: '양식/분식', menu: '군만두, 쫄면(중간맛)', status: 'visited', recType: 'local', rating: 4.5, tags: ['수원화성', '군만두쫄면', '노포'], memo: '바삭한 군만두에 매콤새콤 쫄면 조합은 국룰입니다.', author: '수원토박이', localUpvotes: 7, visitorUpvotes: 3, reviews: [{ type: 'local', rating: 4.5, memo: '쫄면 매운맛 조절 가능해서 좋아요', author: '수원토박이' }] },
-        { provinceCode: '32', municipality: '강릉시', name: '동화가든 원조짬순', category: '국밥/면', menu: '원조짬순, 안송자청국장', status: 'visited', recType: 'visitor', rating: 4.5, tags: ['초당두부', '강릉필수', '해장'], memo: '불향 진한 짬뽕 국물에 몽글몽글 초당순두부가 찰떡궁합.', author: '동해바다', localUpvotes: 2, visitorUpvotes: 8, reviews: [{ type: 'visitor', rating: 4.5, memo: '아침 일찍 테이블링 걸어두세요', author: '동해바다' }] },
-        { provinceCode: '35', municipality: '전주시 완산구', name: '삼백집 본점', category: '국밥/면', menu: '콩나물국밥, 모주, 고추군만두', status: 'visited', recType: 'local', rating: 5.0, tags: ['전주해장', '모주한잔', '노포'], memo: '깔끔하고 개운한 국물에 수란 톡 터뜨려 먹으면 속이 확 풀립니다.', author: '전주완산구민', localUpvotes: 10, visitorUpvotes: 7, reviews: [{ type: 'local', rating: 5.0, memo: '전주 오면 아침 첫 끼는 무조건 여기', author: '전주완산구민' }, { type: 'visitor', rating: 4.5, memo: '모주가 달달하니 국밥이랑 잘 어울려요', author: '한옥마을여행' }] },
-        { provinceCode: '36', municipality: '여수시', name: '꽃돌게장1번가', category: '해산물/회', menu: '꽃게장 정식, 갈치조림', status: 'wishlist', recType: 'visitor', rating: 4.5, tags: ['밥도둑', '돌게장리필', '여수여행'], memo: '짜지 않고 살이 꽉 찬 간장·양념게장. 밥 두 공기 순삭!', author: '남해여행자', localUpvotes: 2, visitorUpvotes: 5, reviews: [{ type: 'visitor', rating: 4.5, memo: '셀프바에 갓김치도 정말 맛있어요', author: '남해여행자' }] },
-        { provinceCode: '37', municipality: '경주시', name: '교리김밥 본점', category: '한식', menu: '계란지단 김밥, 잔치국수', status: 'visited', recType: 'visitor', rating: 4.5, tags: ['황리단길', '계란폭탄', '포장추천'], memo: '촉촉하고 부드러운 계란지단이 김밥의 80%를 채운 별미.', author: '경주나들이', localUpvotes: 3, visitorUpvotes: 6, reviews: [{ type: 'visitor', rating: 4.5, memo: '국수랑 같이 먹으면 든든해요', author: '경주나들이' }] },
-        { provinceCode: '39', municipality: '제주시', name: '올래국수', category: '국밥/면', menu: '고기국수', status: 'visited', recType: 'local', rating: 5.0, tags: ['제주고기국수', '진한국물', '두툼수육'], memo: '잡내 하나 없이 깊고 진한 돼지육수에 두툼한 수육이 듬뿍!', author: '제주도민', localUpvotes: 8, visitorUpvotes: 9, reviews: [{ type: 'local', rating: 5.0, memo: '비 오는 날 생각나는 최고의 고기국수', author: '제주도민' }, { type: 'visitor', rating: 5.0, memo: '공항 도착하자마자 먹기 좋은 위치', author: '제주여행러' }] },
-      ];
-
-      const existingNames = new Set(restaurants.map(r => `${r.provinceCode}_${r.name}`));
-      let added = 0;
-      samples.forEach((s, idx) => {
-        if (existingNames.has(`${s.provinceCode}_${s.name}`)) return;
-        const cat = CATEGORY_META[s.category] || { icon: '🍽️', bg: '#FEF3C7', accent: '#B45309' };
-        restaurants.push({
-          id: 'sample_' + Date.now() + '_' + idx,
-          ...s,
-          photos: [makeIllustrationThumb(cat.icon, s.name, cat.bg, cat.accent)],
-          createdAt: Date.now() - idx * 60000,
-        });
-        added++;
-      });
-
-      if (added > 0) {
-        saveRestaurants();
-        showToast(`전국 대표 맛집 샘플 ${added}곳을 채웠습니다! 🎉`, 'success');
-      } else {
-        showToast('샘플 맛집 14곳이 이미 모두 들어 있습니다.', 'info');
-      }
     }
 
     // ==================== 13. 모바일 뷰 전환 & 빠른 지역 검색 ====================
@@ -2429,307 +2453,18 @@
       });
     }
 
-    // ==================== 14. PWA 설치, 아이콘 생성 & 파일 다운로드/복사 유틸 ====================
-    let deferredInstallPrompt = null;
-    const PWA_DISMISS_KEY = 'matdong_pwa_banner_dismissed_v2';
-
-    function drawAppIconToCanvas(canvas) {
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const size = canvas.width;
-      const r = size * 0.22;
-
-      ctx.clearRect(0, 0, size, size);
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(r, 0);
-      ctx.arcTo(size, 0, size, size, r);
-      ctx.arcTo(size, size, 0, size, r);
-      ctx.arcTo(0, size, 0, 0, r);
-      ctx.arcTo(0, 0, size, 0, r);
-      ctx.closePath();
-      ctx.clip();
-
-      const grad = ctx.createLinearGradient(0, 0, size, size);
-      grad.addColorStop(0, '#E05A2B');
-      grad.addColorStop(0.6, '#EA7626');
-      grad.addColorStop(1, '#F59E0B');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, size, size);
-
-      ctx.strokeStyle = 'rgba(255, 253, 249, 0.2)';
-      ctx.lineWidth = Math.max(2, size * 0.015);
-      ctx.beginPath();
-      ctx.arc(size * 0.5, size * 0.46, size * 0.36, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(size * 0.5, size * 0.46, size * 0.25, 0, Math.PI * 2);
-      ctx.stroke();
-
-      const cx = size * 0.5;
-      const cy = size * 0.41;
-      const pinR = size * 0.21;
-
-      ctx.fillStyle = '#FFFDF9';
-      ctx.shadowColor = 'rgba(124, 45, 18, 0.28)';
-      ctx.shadowBlur = size * 0.06;
-      ctx.shadowOffsetY = size * 0.02;
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, pinR, Math.PI * 0.82, Math.PI * 0.18, false);
-      ctx.quadraticCurveTo(cx + pinR * 0.85, cy + pinR * 1.1, cx, cy + pinR * 1.95);
-      ctx.quadraticCurveTo(cx - pinR * 0.85, cy + pinR * 1.1, cx + Math.cos(Math.PI * 0.82) * pinR, cy + Math.sin(Math.PI * 0.82) * pinR);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.shadowColor = 'transparent';
-      ctx.fillStyle = '#E05A2B';
-      ctx.beginPath();
-      ctx.arc(cx, cy, pinR * 0.44, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#FFFDF9';
-      ctx.beginPath();
-      ctx.arc(cx, cy, pinR * 0.17, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function generateIconDataUrl(size = 512) {
-      const c = document.createElement('canvas');
-      c.width = size;
-      c.height = size;
-      drawAppIconToCanvas(c);
-      return c.toDataURL('image/png');
-    }
-
-    function getPwaManifestText() {
-      return JSON.stringify({
-        name: '맛동여지도 - 대한민국 시·군·구 맛집 지도',
-        short_name: '맛동여지도',
-        description: '대한민국 시·군·구 현지인 & 외지인 추천 맛집을 함께 기록하는 인터랙티브 맛집 지도',
-        start_url: './index.html',
-        scope: './',
-        display: 'standalone',
-        orientation: 'portrait',
-        background_color: '#FDFBF7',
-        theme_color: '#E05A2B',
-        lang: 'ko',
-        icons: [
-          {
-            src: './icon-512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'any maskable',
-          },
-        ],
-      }, null, 2);
-    }
-
-    function getServiceWorkerSource() {
-      return [
-        "const CACHE_NAME = 'matdong-pwa-v1';",
-        "const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-512.png'];",
-        "",
-        "self.addEventListener('install', (event) => {",
-        "  event.waitUntil(",
-        "    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS).catch(() => {})).then(() => self.skipWaiting())",
-        "  );",
-        "});",
-        "",
-        "self.addEventListener('activate', (event) => {",
-        "  event.waitUntil(",
-        "    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))",
-        "      .then(() => self.clients.claim())",
-        "  );",
-        "});",
-        "",
-        "self.addEventListener('fetch', (event) => {",
-        "  const req = event.request;",
-        "  if (req.method !== 'GET') return;",
-        "  const url = new URL(req.url);",
-        "  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;",
-        "  event.respondWith(",
-        "    fetch(req)",
-        "      .then((res) => {",
-        "        if (res && res.status === 200 && res.type === 'basic') {",
-        "          const copy = res.clone();",
-        "          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));",
-        "        }",
-        "        return res;",
-        "      })",
-        "      .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))",
-        "  );",
-        "});",
-      ].join('\n');
-    }
-
-    function triggerBlobDownload(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    function detectClientEnv() {
-      const ua = navigator.userAgent || '';
-      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const isAndroid = /Android/i.test(ua);
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    // ==================== 14. 백그라운드 서비스 워커 조용히 등록 (기존 설치 앱 호환) ====================
+    function registerBackgroundServiceWorker() {
       const isSecureHost = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-      return { isIOS, isAndroid, isStandalone, isSecureHost };
-    }
-
-    function updatePwaUI() {
-      const env = detectClientEnv();
-      const triggerLabel = document.getElementById('pwaTriggerLabel');
-      const envBadge = document.getElementById('pwaEnvBadge');
-      const statusDesc = document.getElementById('pwaStatusDesc');
-      const nativeBtn = document.getElementById('pwaNativeInstallBtn');
-      const topBanner = document.getElementById('pwaTopBanner');
-
-      if (env.isStandalone) {
-        if (triggerLabel) triggerLabel.textContent = '앱 실행 중';
-        if (envBadge) envBadge.textContent = '✅ 설치된 앱 모드';
-        if (statusDesc) statusDesc.textContent = '맛동여지도가 홈 화면 앱 모드로 실행 중입니다!';
-        nativeBtn?.classList.add('hidden');
-        topBanner?.classList.add('hidden');
-        return;
-      }
-
-      if (deferredInstallPrompt) {
-        if (envBadge) envBadge.textContent = '✨ 바로 설치 가능';
-        if (statusDesc) statusDesc.textContent = '아래 버튼을 한 번 누르면 바탕화면에 맛동여지도 앱이 설치됩니다.';
-        nativeBtn?.classList.remove('hidden');
-      } else if (env.isIOS) {
-        if (envBadge) envBadge.textContent = '🍎 아이폰 Safari';
-        if (statusDesc) statusDesc.textContent = '아이폰에서는 Safari의 [공유 → 홈 화면에 추가]로 설치할 수 있습니다.';
-        nativeBtn?.classList.add('hidden');
-      } else {
-        if (envBadge) envBadge.textContent = env.isSecureHost ? '💻 웹 브라우저' : '🧪 미리보기 / 로컬 환경';
-        if (statusDesc) statusDesc.textContent = '아래 파일들을 받아 Netlify Drop 등에 올리면 스마트폰 바탕화면에 앱으로 설치할 수 있습니다.';
-        nativeBtn?.classList.add('hidden');
-      }
-
-      const dismissed = localStorage.getItem(PWA_DISMISS_KEY) === '1';
-      if (!dismissed && (deferredInstallPrompt || (env.isIOS && env.isSecureHost))) {
-        topBanner?.classList.remove('hidden');
-      }
-    }
-
-    function openPwaModal() {
-      const iconData = generateIconDataUrl(512);
-      const imgEl = document.getElementById('pwaIconPreviewImg');
-      if (imgEl) imgEl.src = iconData;
-
-      const manifestPrev = document.getElementById('manifestCodePreview');
-      const swPrev = document.getElementById('swCodePreview');
-      if (manifestPrev) manifestPrev.textContent = getPwaManifestText();
-      if (swPrev) swPrev.textContent = getServiceWorkerSource();
-
-      updatePwaUI();
-      const modal = document.getElementById('pwaInstallModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function closePwaModal() {
-      const modal = document.getElementById('pwaInstallModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function initPwa() {
-      // 동적 Apple Touch Icon 연결 (iOS에서도 아이콘 표시)
-      const appleLink = document.getElementById('appleTouchIconLink');
-      if (appleLink) appleLink.href = generateIconDataUrl(180);
-
-      // 배포 서버에 sw.js가 존재하면 등록
-      const env = detectClientEnv();
-      if (env.isSecureHost && 'serviceWorker' in navigator) {
+      if (isSecureHost && 'serviceWorker' in navigator) {
         fetch('./sw.js', { method: 'HEAD' })
           .then(res => { if (res.ok) navigator.serviceWorker.register('./sw.js'); })
           .catch(() => {});
       }
-
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-        updatePwaUI();
-      });
-
-      window.addEventListener('appinstalled', () => {
-        deferredInstallPrompt = null;
-        showToast('맛동여지도가 홈 화면에 설치되었습니다! 📱', 'success');
-        updatePwaUI();
-      });
-
-      document.getElementById('pwaInstallTriggerBtn')?.addEventListener('click', openPwaModal);
-      document.getElementById('closePwaModalBtn')?.addEventListener('click', closePwaModal);
-      document.getElementById('pwaInstallModal')?.addEventListener('click', (e) => {
-        if (e.target.id === 'pwaInstallModal') closePwaModal();
-      });
-
-      const runNativeInstall = async () => {
-        if (!deferredInstallPrompt) { openPwaModal(); return; }
-        deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
-        if (choice?.outcome === 'accepted') {
-          showToast('앱 설치가 시작되었습니다! 🎉', 'success');
-          closePwaModal();
-        }
-        deferredInstallPrompt = null;
-        updatePwaUI();
-      };
-
-      document.getElementById('pwaNativeInstallBtn')?.addEventListener('click', runNativeInstall);
-      document.getElementById('pwaBannerActionBtn')?.addEventListener('click', runNativeInstall);
-      document.getElementById('pwaBannerDismissBtn')?.addEventListener('click', () => {
-        localStorage.setItem(PWA_DISMISS_KEY, '1');
-        document.getElementById('pwaTopBanner')?.classList.add('hidden');
-      });
-
-      // 다운로드 + 복사 버튼
-      document.getElementById('downloadManifestBtn')?.addEventListener('click', () => {
-        triggerBlobDownload(new Blob([getPwaManifestText()], { type: 'application/manifest+json;charset=utf-8' }), 'manifest.json');
-        showToast('manifest.json 다운로드를 요청했습니다. 안 받아지면 오른쪽 복사 버튼을 이용해 주세요!', 'info');
-      });
-      document.getElementById('copyManifestBtn')?.addEventListener('click', () => {
-        copyTextSafely(getPwaManifestText(), 'manifest.json 코드를 복사했습니다! 메모장에 붙여넣어 저장하세요.');
-      });
-
-      document.getElementById('downloadSwBtn')?.addEventListener('click', () => {
-        triggerBlobDownload(new Blob([getServiceWorkerSource()], { type: 'application/javascript;charset=utf-8' }), 'sw.js');
-        showToast('sw.js 다운로드를 요청했습니다. 안 받아지면 오른쪽 복사 버튼을 이용해 주세요!', 'info');
-      });
-      document.getElementById('copySwBtn')?.addEventListener('click', () => {
-        copyTextSafely(getServiceWorkerSource(), 'sw.js 코드를 복사했습니다! 메모장에 붙여넣어 저장하세요.');
-      });
-
-      document.getElementById('downloadIconBtn')?.addEventListener('click', () => {
-        const c = document.createElement('canvas');
-        c.width = 512;
-        c.height = 512;
-        drawAppIconToCanvas(c);
-        c.toBlob(blob => {
-          if (blob) {
-            triggerBlobDownload(blob, 'icon-512.png');
-            showToast('icon-512.png 다운로드를 요청했습니다. 안 받아지면 위 아이콘을 우클릭 저장하세요!', 'info');
-          }
-        }, 'image/png');
-      });
-
-      updatePwaUI();
     }
 
     // ==================== 15. 모든 이벤트 리스너 초기화 ====================
     function initEvents() {
-      // 폰트 테마 전환
       function applyFontTheme(theme) {
         document.body.classList.remove('font-editorial', 'font-heritage', 'font-friendly');
         document.body.classList.add(`font-${theme}`);
@@ -2751,7 +2486,6 @@
         showToast(`폰트를 '${FONT_THEMES[currentFontIndex].label}' 스타일로 변경했습니다.`, 'info');
       });
 
-      // 지도 테마 전환
       document.querySelectorAll('.map-theme-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           mapTheme = btn.getAttribute('data-map-theme');
@@ -2767,7 +2501,6 @@
         });
       });
 
-      // 지도 모드 전환 & 뒤로가기 & 줌 컨트롤
       document.getElementById('backToNationalBtn')?.addEventListener('click', () => {
         selectedProvince = null;
         selectedMunicipality = null;
@@ -2794,7 +2527,6 @@
         if (activeSvgSelection && activeZoomBehavior) activeSvgSelection.transition().duration(300).call(activeZoomBehavior.transform, d3.zoomIdentity);
       });
 
-      // 추천 유형 글로벌 필터
       document.querySelectorAll('.rec-filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           recFilter = btn.getAttribute('data-rec-filter');
@@ -2811,7 +2543,6 @@
         });
       });
 
-      // 메인 탭 (리스트 vs 랭킹)
       document.querySelectorAll('.main-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           activeTab = btn.getAttribute('data-tab');
@@ -2824,13 +2555,11 @@
         });
       });
 
-      // 검색 / 필터 / 정렬
       document.getElementById('searchInput')?.addEventListener('input', (e) => { searchQuery = e.target.value; renderRestaurantList(); });
       document.getElementById('categoryFilter')?.addEventListener('change', (e) => { categoryFilter = e.target.value; renderRestaurantList(); });
       document.getElementById('statusFilter')?.addEventListener('change', (e) => { statusFilter = e.target.value; renderRestaurantList(); });
       document.getElementById('sortSelect')?.addEventListener('change', (e) => { sortBy = e.target.value; renderRestaurantList(); });
 
-      // 공유/개인 공간 전환 & 모임 코드
       document.querySelectorAll('.scope-switch-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           currentScope = btn.getAttribute('data-scope');
@@ -2839,18 +2568,14 @@
         });
       });
 
-      // 상단/모바일 버튼
       document.getElementById('openAddModalBtn')?.addEventListener('click', () => openFormModal());
       document.getElementById('mobileFabAddBtn')?.addEventListener('click', () => openFormModal());
-      document.getElementById('loadSampleBtn')?.addEventListener('click', loadSampleData);
-      document.getElementById('mobileSampleBtn')?.addEventListener('click', loadSampleData);
       document.getElementById('openShareModalBtn')?.addEventListener('click', openShareModal);
       document.getElementById('mobileShareBtn')?.addEventListener('click', openShareModal);
       document.getElementById('quickRoomChangeBtn')?.addEventListener('click', openShareModal);
       document.getElementById('profileBadgeBtn')?.addEventListener('click', openShareModal);
       document.getElementById('quickCopyInviteBtn')?.addEventListener('click', copyInviteMessage);
 
-      // 모바일 하단 네비게이션
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
         btn.addEventListener('click', () => setMobileView(btn.getAttribute('data-mobile-nav')));
       });
@@ -2858,7 +2583,6 @@
       document.getElementById('mobileBackToMapBtn')?.addEventListener('click', () => setMobileView('map'));
       window.addEventListener('resize', updateMobileLayout);
 
-      // 등록/수정 모달 이벤트
       document.getElementById('closeModalBtn')?.addEventListener('click', closeFormModal);
       document.getElementById('cancelFormBtn')?.addEventListener('click', closeFormModal);
       document.getElementById('formModal')?.addEventListener('click', (e) => { if (e.target.id === 'formModal') closeFormModal(); });
@@ -2879,8 +2603,9 @@
         if (e.dataTransfer?.files?.length) handlePhotoFiles(e.dataTransfer.files);
       });
 
-      document.getElementById('restaurantForm')?.addEventListener('submit', (e) => {
+      document.getElementById('restaurantForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
+        const submitBtn = document.getElementById('submitFormBtn');
         const editId = document.getElementById('editIdInput').value;
         const provinceCode = document.getElementById('formProvince').value;
         const municipality = document.getElementById('formMunicipality').value;
@@ -2895,19 +2620,36 @@
 
         if (!name) return;
 
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = '저장 중...';
+        }
+
+        let ok = false;
         if (editId) {
-          const target = restaurants.find(x => x.id === editId);
-          if (target) {
-            Object.assign(target, { provinceCode, municipality, name, category, menu, status, recType, rating, tags, memo, photos: [...formPhotos] });
-            if (Array.isArray(target.reviews) && target.reviews.length > 0) {
-              target.reviews[0].type = recType;
-              target.reviews[0].rating = rating;
-              target.reviews[0].memo = memo;
-            }
+          const existing = restaurants.find(x => x.id === editId);
+          const updated = {
+            ...(existing || {}),
+            id: editId,
+            provinceCode,
+            municipality,
+            name,
+            category,
+            menu,
+            status,
+            recType,
+            rating,
+            tags,
+            memo,
+            photos: [...formPhotos],
+          };
+          if (Array.isArray(updated.reviews) && updated.reviews.length > 0) {
+            updated.reviews = updated.reviews.map((rv, i) => i === 0 ? { ...rv, type: recType, rating, memo } : rv);
           }
-          showToast(`'${name}' 정보를 수정했습니다!`, 'success');
+          ok = await upsertRestaurantRecord(updated);
+          if (ok) showToast(`'${name}' 정보를 수정했습니다!`, 'success');
         } else {
-          restaurants.unshift({
+          const newItem = {
             id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
             provinceCode,
             municipality,
@@ -2925,22 +2667,26 @@
             visitorUpvotes: 0,
             reviews: [{ type: recType, rating, memo, author: userNickname, createdAt: Date.now() }],
             createdAt: Date.now(),
-          });
-          selectedProvince = provinceCode;
-          selectedMunicipality = municipality;
-          mapMode = 'drilldown';
-          showToast(`'${name}' 맛집을 기록했습니다! 🎉`, 'success');
+          };
+          ok = await upsertRestaurantRecord(newItem);
+          if (ok) {
+            selectedProvince = provinceCode;
+            selectedMunicipality = municipality;
+            mapMode = 'drilldown';
+            showToast(isUsingCloudNow() ? `'${name}' 맛집이 실시간으로 공유되었습니다! 🌐` : `'${name}' 맛집을 기록했습니다! 🎉`, 'success');
+          }
         }
 
-        saveRestaurants();
-        closeFormModal();
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = '저장하기';
+        }
+        if (ok) closeFormModal();
       });
 
-      // 상세 모달 닫기
       document.getElementById('closeDetailBtn')?.addEventListener('click', closeDetailModal);
       document.getElementById('detailModal')?.addEventListener('click', (e) => { if (e.target.id === 'detailModal') closeDetailModal(); });
 
-      // 공유 모달 이벤트
       document.getElementById('closeShareModalBtn')?.addEventListener('click', closeShareModal);
       document.getElementById('shareModal')?.addEventListener('click', (e) => { if (e.target.id === 'shareModal') closeShareModal(); });
 
@@ -2962,6 +2708,7 @@
       document.getElementById('applyRoomBtn')?.addEventListener('click', () => {
         currentScope = 'public';
         currentRoom = document.getElementById('roomCodeInput').value.trim();
+        syncUrlRoomParam();
         loadRestaurants();
         closeShareModal();
         showToast(currentRoom ? `'#${currentRoom}' 모임 지도에 입장했습니다!` : '전체 공개 광장으로 이동했습니다.', 'success');
@@ -2975,40 +2722,6 @@
 
       document.getElementById('copyInviteMsgBtn')?.addEventListener('click', copyInviteMessage);
 
-      // JSON 내보내기 / 가져오기
-      document.getElementById('exportJsonBtn')?.addEventListener('click', () => {
-        const json = JSON.stringify(restaurants, null, 2);
-        triggerBlobDownload(new Blob([json], { type: 'application/json;charset=utf-8' }), `matdong_${currentRoom || 'map'}.json`);
-        showToast('맛집 리스트 JSON 파일 내보내기를 요청했습니다.', 'success');
-      });
-
-      document.getElementById('importJsonInput')?.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          try {
-            const imported = JSON.parse(ev.target.result);
-            if (!Array.isArray(imported)) throw new Error('invalid');
-            const existIds = new Set(restaurants.map(x => x.id));
-            let added = 0;
-            imported.forEach(item => {
-              if (item && item.name && item.provinceCode && !existIds.has(item.id)) {
-                restaurants.push(item);
-                added++;
-              }
-            });
-            saveRestaurants();
-            showToast(`맛집 ${added}곳을 성공적으로 합쳤습니다! 🎉`, 'success');
-          } catch {
-            showToast('올바른 맛동여지도 JSON 파일이 아닙니다.', 'error');
-          }
-        };
-        reader.readAsText(file);
-        e.target.value = '';
-      });
-
-      // 라이트박스 컨트롤 & 키보드 & 스와이프
       document.getElementById('lightboxCloseBtn')?.addEventListener('click', closeLightbox);
       document.getElementById('lightboxModal')?.addEventListener('click', (e) => { if (e.target.id === 'lightboxModal') closeLightbox(); });
       document.getElementById('lightboxPrevBtn')?.addEventListener('click', () => {
@@ -3048,9 +2761,10 @@
     }
 
     // ==================== 16. 앱 시작 ====================
+    initFirebaseCloud();
     populateFormProvinces();
     initEvents();
-    initPwa();
+    registerBackgroundServiceWorker();
     updateMobileLayout();
     loadRestaurants();
     if (window.lucide) lucide.createIcons();
